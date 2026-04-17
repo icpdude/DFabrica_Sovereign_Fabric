@@ -1,0 +1,51 @@
+# OBSERVER: ψ11411
+# DFabrica Sovereign Fabric - Deployment Orchestration
+# Block 5: The Fabric Stack
+
+version: '3.8'
+
+services:
+  gilc_core:
+    image: python:3.10-slim
+    container_name: gilc_core
+    working_dir: /app
+    command: python hermes/gilc_bridge.py
+    ports:
+      - "8080:8080"
+    volumes:
+      - ..:/app
+    networks:
+      - fabric_net
+    restart: unless-stopped
+
+  hermes_agent:
+    image: node:18-alpine
+    container_name: hermes_agent
+    working_dir: /app
+    command: node hermes/hermes_tool.js
+    environment:
+      - GILC_URL=http://gilc_core:8080
+    volumes:
+      - ..:/app
+    depends_on:
+      - gilc_core
+    networks:
+      - fabric_net
+    restart: unless-stopped
+
+  dfabrica_loom:
+    image: dfinity/dfx:latest
+    container_name: dfabrica_loom
+    working_dir: /app
+    command: dfx canister create YCRootCanister
+    volumes:
+      - ./fabric:/app/fabric
+    networks:
+      - fabric_net
+    # Note: In a real deployment, this would likely be a long-running process or job
+    # rather than a one-off command, depending on the lifecycle management strategy.
+
+networks:
+  fabric_net:
+    driver: bridge
+    name: fabric_net
