@@ -1,0 +1,15 @@
+# OBSERVER: ψ11411
+# Hermes Agent Container
+
+FROM node:18-alpine
+
+WORKDIR /app
+
+# Copy application code
+COPY . /app
+
+# Expose port (if needed for direct communication)
+EXPOSE 3000
+
+# Run the Hermes Tool
+CMD ["node", "hermes/hermes_tool.js"]
